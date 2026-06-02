@@ -1,0 +1,9 @@
+# Configuracao de exemplo para scan
+scan:
+  # Usa "auto" para detetar o IP da maquina e calcular a sub-rede correta.
+  cidr: "auto"
+  ports: [22, 80, 443, 8080]
+  out_dir: "results/raw"
+  skip_nmap: true
+  debug: false
+  notes: "Usa cidr: auto no cron para acompanhar a rede atual da maquina"

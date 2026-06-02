@@ -1,0 +1,738 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Network Scanner</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+            overflow: hidden;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            min-height: 600px;
+        }
+
+        @media (max-width: 900px) {
+            .container {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .sidebar {
+            padding: 40px;
+            background: #f8f9fa;
+            border-right: 1px solid #e9ecef;
+            overflow-y: auto;
+        }
+
+        @media (max-width: 900px) {
+            .sidebar {
+                border-right: none;
+                border-bottom: 1px solid #e9ecef;
+            }
+        }
+
+        .main {
+            padding: 40px;
+            overflow-y: auto;
+            background: white;
+        }
+
+        h1 {
+            margin-bottom: 30px;
+            color: #333;
+            font-size: 24px;
+        }
+
+        h2 {
+            margin-top: 30px;
+            margin-bottom: 15px;
+            color: #555;
+            font-size: 18px;
+            border-bottom: 2px solid #667eea;
+            padding-bottom: 10px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: #333;
+            font-weight: 500;
+            font-size: 14px;
+        }
+
+        input[type="text"],
+        input[type="number"] {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 14px;
+            transition: border-color 0.2s;
+        }
+
+        input[type="text"]:focus,
+        input[type="number"]:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .checkbox-group {
+            display: flex;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        input[type="checkbox"] {
+            width: 18px;
+            height: 18px;
+            margin-right: 10px;
+            cursor: pointer;
+        }
+
+        .checkbox-group label {
+            margin: 0;
+            cursor: pointer;
+            font-weight: normal;
+        }
+
+        button {
+            background: #667eea;
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 4px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.2s;
+            width: 100%;
+            margin-bottom: 10px;
+        }
+
+        button:hover {
+            background: #5568d3;
+        }
+
+        button:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+        }
+
+        button.secondary {
+            background: #6c757d;
+            margin-bottom: 0;
+        }
+
+        button.secondary:hover {
+            background: #5a6268;
+        }
+
+        .results-list {
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            max-height: 300px;
+            overflow-y: auto;
+            margin-bottom: 20px;
+        }
+
+        .result-item {
+            padding: 12px;
+            border-bottom: 1px solid #eee;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .result-item:hover {
+            background: #f8f9fa;
+        }
+
+        .result-item.active {
+            background: #e7f1ff;
+            border-left: 3px solid #667eea;
+        }
+
+        .result-item-name {
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 4px;
+        }
+
+        .result-item-meta {
+            font-size: 12px;
+            color: #999;
+        }
+
+        .log-section {
+            background: #1e1e1e;
+            color: #0db11b;
+            padding: 15px;
+            border-radius: 4px;
+            font-family: 'Monaco', 'Menlo', monospace;
+            font-size: 12px;
+            line-height: 1.5;
+            height: 200px;
+            overflow-y: auto;
+            margin-bottom: 20px;
+            border: 1px solid #333;
+        }
+
+        .log-entry {
+            margin-bottom: 4px;
+        }
+
+        .progress-panel {
+            display: none;
+            background: white;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            padding: 14px;
+            margin: 20px 0;
+        }
+
+        .progress-panel.visible {
+            display: block;
+        }
+
+        .progress-header {
+            display: flex;
+            justify-content: space-between;
+            gap: 12px;
+            margin-bottom: 10px;
+            color: #333;
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        .progress-message {
+            min-width: 0;
+            overflow-wrap: anywhere;
+        }
+
+        .progress-percent {
+            flex: 0 0 auto;
+            color: #667eea;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .progress-track {
+            height: 12px;
+            background: #e9ecef;
+            border-radius: 999px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            width: 0%;
+            height: 100%;
+            background: #667eea;
+            border-radius: inherit;
+            transition: width 0.25s ease;
+        }
+
+        .progress-fill.running {
+            background-image: linear-gradient(
+                45deg,
+                rgba(255, 255, 255, 0.28) 25%,
+                transparent 25%,
+                transparent 50%,
+                rgba(255, 255, 255, 0.28) 50%,
+                rgba(255, 255, 255, 0.28) 75%,
+                transparent 75%,
+                transparent
+            );
+            background-size: 24px 24px;
+            animation: progress-stripes 1s linear infinite;
+        }
+
+        .progress-meta {
+            margin-top: 8px;
+            color: #666;
+            font-size: 12px;
+            font-variant-numeric: tabular-nums;
+        }
+
+        @keyframes progress-stripes {
+            from { background-position: 0 0; }
+            to { background-position: 24px 0; }
+        }
+
+        .details-section {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 4px;
+            border: 1px solid #ddd;
+            margin-top: 20px;
+        }
+
+        .details-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .detail-item {
+            background: white;
+            padding: 12px;
+            border-radius: 4px;
+            border-left: 3px solid #667eea;
+        }
+
+        .detail-label {
+            font-size: 12px;
+            color: #999;
+            text-transform: uppercase;
+            margin-bottom: 4px;
+        }
+
+        .detail-value {
+            font-size: 18px;
+            font-weight: 600;
+            color: #333;
+        }
+
+        .hosts-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 12px;
+            margin-top: 20px;
+        }
+
+        .hosts-table th {
+            background: #f8f9fa;
+            padding: 10px;
+            text-align: left;
+            font-weight: 600;
+            border-bottom: 2px solid #ddd;
+            color: #555;
+        }
+
+        .hosts-table td {
+            padding: 10px;
+            border-bottom: 1px solid #eee;
+        }
+
+        .hosts-table tr:hover {
+            background: #f8f9fa;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 4px 8px;
+            border-radius: 3px;
+            font-size: 11px;
+            font-weight: 600;
+        }
+
+        .badge.icmp {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .badge.arp {
+            background: #d1ecf1;
+            color: #0c5460;
+        }
+
+        .badge.tcp {
+            background: #fff3cd;
+            color: #856404;
+        }
+
+        .status-indicator {
+            display: inline-block;
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            margin-right: 8px;
+        }
+
+        .status-indicator.running {
+            background: #ffc107;
+            animation: blink 1s infinite;
+        }
+
+        .status-indicator.done {
+            background: #28a745;
+        }
+
+        @keyframes blink {
+            0%, 49%, 100% { opacity: 1; }
+            50%, 99% { opacity: 0.5; }
+        }
+
+        .no-data {
+            padding: 40px;
+            text-align: center;
+            color: #999;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Sidebar esquerdo -->
+        <div class="sidebar">
+            <h1>Network Scanner</h1>
+
+            <h2>Configuração</h2>
+            <form id="scanForm" onsubmit="startScan(event)">
+                <div class="form-group">
+                    <label for="cidr">CIDR da rede:</label>
+                    <input type="text" id="cidr" name="cidr" placeholder="192.168.1.0/24" value="192.168.1.0/24" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="ports">Portas TCP:</label>
+                    <input type="text" id="ports" name="ports" value="22,80,443" required>
+                </div>
+
+                <div class="checkbox-group">
+                    <input type="checkbox" id="skipNmap" name="skipNmap" checked>
+                    <label for="skipNmap">Ignorar comparação com nmap</label>
+                </div>
+
+                <button type="submit" id="scanButton">Executar Scan</button>
+            </form>
+
+            <div class="progress-panel" id="progressPanel" aria-live="polite">
+                <div class="progress-header">
+                    <div class="progress-message" id="progressMessage">Pronto</div>
+                    <div class="progress-percent" id="progressPercent">0%</div>
+                </div>
+                <div class="progress-track">
+                    <div class="progress-fill" id="progressFill"></div>
+                </div>
+                <div class="progress-meta" id="progressMeta">Tempo decorrido: 0s</div>
+            </div>
+
+            <h2>Log</h2>
+            <div class="log-section" id="logSection">
+                <div class="log-entry">Pronto para iniciar...</div>
+            </div>
+
+            <h2>Resultados</h2>
+            <div class="results-list" id="resultsList">
+                <div style="padding: 20px; text-align: center; color: #999;">
+                    A carregar resultados...
+                </div>
+            </div>
+            <button class="secondary" onclick="refreshResults()">Atualizar lista</button>
+        </div>
+
+        <!-- Painel direito -->
+        <div class="main">
+            <div id="detailsContainer">
+                <div class="no-data">
+                    <p>Selecione um resultado ou execute um novo scan</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let currentResult = null;
+        let scanInProgress = false;
+
+        // Carregar informações de rede ao iniciar
+        document.addEventListener('DOMContentLoaded', () => {
+            loadNetworkInfo();
+            refreshResults();
+            checkScanStatus();
+            setInterval(checkScanStatus, 1000);
+        });
+
+        async function loadNetworkInfo() {
+            try {
+                const res = await fetch('/api/network-info');
+                const data = await res.json();
+                if (data.local_ip) {
+                    document.getElementById('cidr').value = data.cidr;
+                }
+            } catch (e) {
+                console.error('Erro ao carregar informações de rede:', e);
+            }
+        }
+
+        async function refreshResults() {
+            try {
+                const res = await fetch('/api/results');
+                const data = await res.json();
+                const listEl = document.getElementById('resultsList');
+
+                if (data.results.length === 0) {
+                    listEl.innerHTML = '<div style="padding: 20px; text-align: center; color: #999;">Nenhum resultado</div>';
+                    return;
+                }
+
+                listEl.innerHTML = data.results.map((r, i) => `
+                    <div class="result-item ${currentResult === r.filename ? 'active' : ''}" onclick="loadResult('${r.filename}')">
+                        <div class="result-item-name">${r.filename}</div>
+                        <div class="result-item-meta">
+                            ${r.cidr} | Hosts: ${r.total_hosts}
+                        </div>
+                    </div>
+                `).join('');
+            } catch (e) {
+                console.error('Erro ao carregar resultados:', e);
+            }
+        }
+
+        async function startScan(event) {
+            event.preventDefault();
+
+            const cidr = document.getElementById('cidr').value;
+            const ports = document.getElementById('ports').value;
+            const skipNmap = document.getElementById('skipNmap').checked;
+
+            if (!cidr || !ports) {
+                alert('CIDR e portas são obrigatórios');
+                return;
+            }
+
+            document.getElementById('scanButton').disabled = true;
+            scanInProgress = true;
+            setProgress(0, 'A iniciar scan...', true, 0);
+            clearLog();
+
+            try {
+                const res = await fetch('/api/scan', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ cidr, ports, skip_nmap: skipNmap })
+                });
+                const data = await res.json();
+
+                if (!res.ok) {
+                    addLog(`Erro: ${data.error}`);
+                    scanInProgress = false;
+                    setProgress(0, `Erro: ${data.error}`, false, 0);
+                }
+            } catch (e) {
+                addLog(`Erro: ${e.message}`);
+                scanInProgress = false;
+                setProgress(0, `Erro: ${e.message}`, false, 0);
+            }
+        }
+
+        async function checkScanStatus() {
+            try {
+                const res = await fetch('/api/log');
+                const data = await res.json();
+
+                if (data.logs.length > 0) {
+                    data.logs.forEach(log => addLog(log));
+                }
+
+                if (data.progress) {
+                    document.getElementById('scanButton').disabled = Boolean(data.in_progress);
+                    scanInProgress = Boolean(data.in_progress);
+                    setProgress(
+                        data.progress.percent || 0,
+                        data.progress.message || 'Scan em execução',
+                        data.in_progress,
+                        data.elapsed_seconds || 0
+                    );
+                }
+
+                if (data.done) {
+                    scanInProgress = false;
+                    document.getElementById('scanButton').disabled = false;
+                    setProgress(100, 'Scan concluído', false, data.elapsed_seconds || 0);
+                    refreshResults();
+                    // Carregar automaticamente o resultado do scan
+                    if (data.result_file) {
+                        setTimeout(() => {
+                            loadResult(data.result_file);
+                        }, 500);
+                    }
+                }
+            } catch (e) {
+                console.error('Erro ao verificar status:', e);
+            }
+        }
+
+        function setProgress(percent, message, running, elapsedSeconds) {
+            const panel = document.getElementById('progressPanel');
+            const fill = document.getElementById('progressFill');
+            const percentEl = document.getElementById('progressPercent');
+            const messageEl = document.getElementById('progressMessage');
+            const metaEl = document.getElementById('progressMeta');
+            const safePercent = Math.max(0, Math.min(100, Math.round(percent || 0)));
+
+            if (running || safePercent > 0 || (message && message.startsWith('Erro'))) {
+                panel.classList.add('visible');
+            } else {
+                panel.classList.remove('visible');
+            }
+
+            fill.style.width = `${safePercent}%`;
+            fill.classList.toggle('running', Boolean(running));
+            percentEl.textContent = `${safePercent}%`;
+            messageEl.textContent = message || 'Scan em execução';
+            metaEl.textContent = `Tempo decorrido: ${formatElapsed(elapsedSeconds || 0)}`;
+        }
+
+        function formatElapsed(totalSeconds) {
+            const seconds = Math.max(0, Math.round(totalSeconds));
+            const minutes = Math.floor(seconds / 60);
+            const remainder = seconds % 60;
+            if (minutes === 0) {
+                return `${remainder}s`;
+            }
+            return `${minutes}m ${String(remainder).padStart(2, '0')}s`;
+        }
+
+        function clearLog() {
+            document.getElementById('logSection').innerHTML = '';
+        }
+
+        function addLog(msg) {
+            const logEl = document.getElementById('logSection');
+            const entry = document.createElement('div');
+            entry.className = 'log-entry';
+            entry.textContent = msg;
+            logEl.appendChild(entry);
+            logEl.scrollTop = logEl.scrollHeight;
+        }
+
+        async function loadResult(filename) {
+            currentResult = filename;
+            document.querySelectorAll('.result-item').forEach(el => el.classList.remove('active'));
+            const resultItem = Array.from(document.querySelectorAll('.result-item')).find(el => el.textContent.includes(filename));
+            if (resultItem) {
+                resultItem.classList.add('active');
+            }
+
+            try {
+                const res = await fetch(`/api/result/${filename}`);
+                const data = await res.json();
+
+                if (data.error) {
+                    showDetails(`<p style="color: red;">Erro: ${data.error}</p>`);
+                    return;
+                }
+
+                displayResult(data);
+            } catch (e) {
+                showDetails(`<p style="color: red;">Erro ao carregar: ${e.message}</p>`);
+            }
+        }
+
+        function displayResult(data) {
+            const scan = data.scan || {};
+            const summary = data.summary || {};
+            const hosts = data.hosts || [];
+            const warnings = data.warnings || [];
+
+            let html = `
+                <div class="details-section">
+                    <h2>Informações do Scan</h2>
+                    <div class="details-grid">
+                        <div class="detail-item">
+                            <div class="detail-label">Rede (CIDR)</div>
+                            <div class="detail-value">${scan.cidr || 'N/A'}</div>
+                        </div>
+                        <div class="detail-item">
+                            <div class="detail-label">IP Local</div>
+                            <div class="detail-value">${scan.local_ip || 'N/A'}</div>
+                        </div>
+                        <div class="detail-item">
+                            <div class="detail-label">Sistema Operativo</div>
+                            <div class="detail-value">${scan.os || 'N/A'}</div>
+                        </div>
+                        <div class="detail-item">
+                            <div class="detail-label">Tempo Total</div>
+                            <div class="detail-value">${scan.total_seconds}s</div>
+                        </div>
+                    </div>
+
+                    <h2>Resumo</h2>
+                    <div class="details-grid">
+                        <div class="detail-item">
+                            <div class="detail-label">Hosts ICMP</div>
+                            <div class="detail-value">${summary.icmp_hosts || 0}</div>
+                        </div>
+                        <div class="detail-item">
+                            <div class="detail-label">Hosts ARP</div>
+                            <div class="detail-value">${summary.arp_hosts || 0}</div>
+                        </div>
+                        <div class="detail-item">
+                            <div class="detail-label">Hosts Union</div>
+                            <div class="detail-value">${summary.hosts_in_union || 0}</div>
+                        </div>
+                        <div class="detail-item">
+                            <div class="detail-label">Portas Verificadas</div>
+                            <div class="detail-value">${(scan.ports || []).join(', ')}</div>
+                        </div>
+                    </div>
+            `;
+
+            if (warnings.length > 0) {
+                html += `<div style="background: #fff3cd; padding: 15px; border-radius: 4px; margin-top: 20px;">
+                    <strong>Avisos:</strong>
+                    <ul style="margin-top: 10px;">
+                        ${warnings.map(w => `<li>${w}</li>`).join('')}
+                    </ul>
+                </div>`;
+            }
+
+            html += `
+                    <h2>Hosts (${hosts.length})</h2>
+                    <table class="hosts-table">
+                        <thead>
+                            <tr>
+                                <th>IP</th>
+                                <th>MAC</th>
+                                <th>ICMP</th>
+                                <th>ARP</th>
+                                <th>Portas TCP Abertas</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            ${hosts.map(h => `
+                                <tr>
+                                    <td><strong>${h.ip}</strong></td>
+                                    <td>${h.mac || 'N/A'}</td>
+                                    <td>${h.icmp ? '<span class="badge icmp">?</span>' : '-'}</td>
+                                    <td>${h.arp ? '<span class="badge arp">?</span>' : '-'}</td>
+                                    <td>${h.tcp_open && h.tcp_open.length > 0 ? h.tcp_open.map(p => `<span class="badge tcp">${p}</span>`).join(' ') : '-'}</td>
+                                </tr>
+                            `).join('')}
+                        </tbody>
+                    </table>
+                </div>
+            `;
+
+            showDetails(html);
+        }
+
+        function showDetails(html) {
+            document.getElementById('detailsContainer').innerHTML = html;
+        }
+    </script>
+</body>
+</html>
